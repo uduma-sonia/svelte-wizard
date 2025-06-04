@@ -1,44 +1,52 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
-	import { fly, fade } from 'svelte/transition';
 	import Check from './Check.svelte';
+	import { fly, fade } from 'svelte/transition';
 
-	type StepperProps = {
-		stepsList: Array<{
-			step: any;
-			icon?: any;
-			title?: string;
-		}>;
-		defaultFormState?: Record<string, unknown>;
-		customClassnames?: {
-			activeTitleClass?: string;
-			inactiveTitleClass?: string;
-			activeBarItemClass?: string;
-			inactiveBgClass?: string;
-			activeStepNumberClass?: string;
-			inactiveStepNumberClass?: string;
-		};
-		options?: {
-			showTitles?: boolean;
-			showStepCount?: boolean;
-			showCheckIcon?: boolean;
-			shouldAnimate?: boolean;
-			showProgressBar?: boolean;
-			clickableNavigation?: boolean;
-			showOneTitle?: boolean;
-			defaultStep?: number;
-		};
+	type Step = {
+		step: any;
+		icon?: any;
+		title?: string;
 	};
 
-	export let stepsList: StepperProps['stepsList'] = [];
-	export let defaultFormState: StepperProps['defaultFormState'] = {};
-	export let options: StepperProps['options'] = {};
-	export let customClassnames: StepperProps['customClassnames'] = {};
+	type CustomClassnames = {
+		activeTitleClass?: string;
+		inactiveTitleClass?: string;
+		activeBarItemClass?: string;
+		inactiveBgClass?: string;
+		activeStepNumberClass?: string;
+		inactiveStepNumberClass?: string;
+	};
 
-	const dispatch = createEventDispatcher<{
-		stepChange: { activeIndex: number };
-		stepsInitialized: number;
-	}>();
+	type StepperOptions = {
+		showTitles?: boolean;
+		showStepCount?: boolean;
+		showCheckIcon?: boolean;
+		shouldAnimate?: boolean;
+		showProgressBar?: boolean;
+		clickableNavigation?: boolean;
+		showOneTitle?: boolean;
+		defaultStep?: number;
+	};
+
+	type StepperProps = {
+		stepsList: Step[];
+		defaultFormState?: Record<string, unknown>;
+		customClassnames?: CustomClassnames;
+		options?: StepperOptions;
+		onStepsInitialized?: (currentIndex: number) => void;
+		onStepChange?: ({ activeIndex }: { activeIndex: number }) => void;
+		currentIndex?: number;
+	};
+
+	let {
+		options,
+		stepsList,
+		defaultFormState = {},
+		customClassnames,
+		onStepsInitialized,
+		onStepChange,
+		currentIndex = $bindable(0)
+	}: StepperProps = $props();
 
 	let defaultOptions = {
 		showTitles: true,
@@ -50,7 +58,6 @@
 		defaultStep: 0,
 		showOneTitle: false
 	};
-
 	let defaultClassnames = {
 		activeTitleClass: 'active_title_color',
 		inactiveTitleClass: 'inactive_title_color',
@@ -60,48 +67,42 @@
 		inactiveStepNumberClass: 'inactive_step_number_color'
 	};
 
-	$: wizardFormState = defaultFormState;
-	let animateFromRight = true;
+	let wizardFormState = $state(defaultFormState);
+	let animateFromRight = $state(true);
+	let mergedOptions: StepperOptions = $state({});
+	let mergedClassnames = $state(defaultClassnames);
 
-	$: mergedOptions = { ...defaultOptions, ...options };
-	$: mergedClassnames = { ...defaultClassnames, ...customClassnames };
+	let currentStep: number = $state(0);
+	let stepLength = $state(stepsList.length);
 
-	console.log(mergedClassnames);
-
-	$: currentStep = mergedOptions?.defaultStep;
-	$: stepLength = stepsList.length;
-	$: fadeOutConfig = {
+	let fadeOutConfig = $derived({
 		delay: mergedOptions?.shouldAnimate ? 0 : 0,
 		duration: mergedOptions?.shouldAnimate ? 0 : 0
-	};
-	$: flyInConfig = {
+	});
+	let flyInConfig = $derived({
 		x: mergedOptions?.shouldAnimate ? (animateFromRight ? -70 : 70) : '',
 		duration: mergedOptions?.shouldAnimate ? 600 : 0,
 		delay: mergedOptions?.shouldAnimate ? 100 : 0
-	};
-	$: {
-		if (currentStep === 0 || mergedOptions?.defaultStep) {
-			dispatch('stepsInitialized', currentStep);
-		}
-	}
+	});
 
 	const handleNext = () => {
 		animateFromRight = false;
 		if (currentStep < stepsList.length - 1) {
 			currentStep += 1;
-			dispatch('stepChange', { activeIndex: currentStep });
+			onStepChange?.({ activeIndex: currentStep });
 		}
 	};
+
 	const handleBack = () => {
 		animateFromRight = true;
 		if (currentStep > 0) {
 			currentStep -= 1;
-			dispatch('stepChange', { activeIndex: currentStep });
+			onStepChange?.({ activeIndex: currentStep });
 		}
 	};
-	const handleSkipTo = (event: CustomEvent<number> | number) => {
-		if (event instanceof CustomEvent) {
-			currentStep = event.detail;
+	const handleSkipTo = (event: number) => {
+		if (event) {
+			currentStep = event;
 		} else {
 			currentStep = event;
 		}
@@ -116,6 +117,7 @@
 		handleSkipToStart();
 		wizardFormState = {};
 	};
+
 	const handleStateUpdate = (
 		field: string | Record<string, unknown>,
 		value?: string | Record<string, unknown>
@@ -133,6 +135,26 @@
 	const handleNavigation = (index: number) => {
 		if (mergedOptions?.clickableNavigation) handleSkipTo(index);
 	};
+
+	$effect(() => {
+		if (options) {
+			mergedOptions = { ...defaultOptions, ...options };
+		}
+		if (customClassnames) {
+			mergedClassnames = { ...defaultClassnames, ...customClassnames };
+		}
+	});
+
+	$effect(() => {
+		let _step = mergedOptions?.defaultStep || currentStep;
+		onStepsInitialized?.(_step);
+	});
+	$effect(() => {
+		currentIndex = currentStep;
+	});
+	$effect(() => {
+		currentStep = mergedOptions?.defaultStep || 0;
+	});
 </script>
 
 <div>
@@ -147,7 +169,7 @@
 			{/each}
 		{:else}
 			<div class="progress_bar_wrapper">
-				{#each stepsList as _item, index}
+				{#each stepsList as item, index}
 					{@const step_title_class =
 						index <= currentStep
 							? mergedClassnames?.activeTitleClass
@@ -170,10 +192,10 @@
 					<button
 						class="progress_bar_item_wrapper {progress_bar_item_wrapper_class}"
 						style="cursor: {_cursor}"
-						on:click={() => handleNavigation(index)}
+						onclick={() => handleNavigation(index)}
 					>
-						{#if _item.icon}
-							<svelte:component this={_item.icon} />
+						{#if item.icon}
+							<item.icon />
 						{:else if mergedOptions?.showStepCount}
 							<div style="display: flex;	align-items: center; justify-content: center;">
 								{#if currentStep > index && mergedOptions?.showCheckIcon}
@@ -189,7 +211,7 @@
 								class:left_0={index === 0}
 								class:right_0={index + 1 === stepLength}
 							>
-								{_item.title}
+								{item.title}
 							</p>
 						{/if}
 					</button>
@@ -204,19 +226,18 @@
 
 	<div class="overflow_hidden">
 		{#if stepLength}
-			{#each stepsList as { step }, index (index)}
+			{#each stepsList as item, index (index)}
 				{#if currentStep === index}
 					<div in:fly={flyInConfig} out:fade={fadeOutConfig}>
-						<svelte:component
-							this={step}
+						<item.step
 							{wizardFormState}
 							{handleStateUpdate}
-							on:handleNext={handleNext}
-							on:handleBack={handleBack}
-							on:handleSkipTo={handleSkipTo}
-							on:handleSkipToEnd={handleSkipToEnd}
-							on:handleSkipToStart={handleSkipToStart}
-							on:handleReset={handleReset}
+							{handleNext}
+							{handleBack}
+							{handleSkipTo}
+							{handleSkipToEnd}
+							{handleSkipToStart}
+							{handleReset}
 						/>
 					</div>
 				{/if}

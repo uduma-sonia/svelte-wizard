@@ -1,5 +1,5 @@
 <script>
-	export let stroke = '#FFFFFF';
+	let { stroke = '#FFFFFF' } = $props();
 </script>
 
 <svg
