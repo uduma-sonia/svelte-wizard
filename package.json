@@ -1,6 +1,6 @@
 {
 	"name": "svelte-wizard",
-	"version": "2.0.0",
+	"version": "2.1.0",
 	"description": "A flexible and customizable stepper component for Svelte, perfect for building multi-step forms with progress indicators.",
 	"repository": {
 		"type": "git",
