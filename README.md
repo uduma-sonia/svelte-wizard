@@ -108,7 +108,7 @@ $ npm i svelte-wizard
 
 <br/>
 
-### `StepsList`
+### `stepsList`
 
 | Prop  | Type              | Description                  |
 | ----- | ----------------- | ---------------------------- |
@@ -118,7 +118,7 @@ $ npm i svelte-wizard
 
 <br/>
 
-### `Options`
+### `options`
 
 | Prop                | Type    | Default | Description                                                                   |
 | ------------------- | ------- | ------- | ----------------------------------------------------------------------------- |
@@ -133,7 +133,7 @@ $ npm i svelte-wizard
 
 <br/>
 
-### customClassnames
+### `customClassnames`
 
 | Prop                    | Type   | Description                                    |
 | ----------------------- | ------ | ---------------------------------------------- |
