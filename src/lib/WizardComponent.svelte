@@ -36,6 +36,7 @@
 		onStepsInitialized?: (currentIndex: number) => void;
 		onStepChange?: ({ activeIndex }: { activeIndex: number }) => void;
 		currentIndex?: number;
+		wizardFormState?: any;
 	};
 
 	let {
@@ -45,7 +46,8 @@
 		customClassnames,
 		onStepsInitialized,
 		onStepChange,
-		currentIndex = $bindable(0)
+		currentIndex = $bindable(0),
+		wizardFormState = $bindable(defaultFormState)
 	}: StepperProps = $props();
 
 	let defaultOptions = {
@@ -67,7 +69,6 @@
 		inactiveStepNumberClass: 'inactive_step_number_color'
 	};
 
-	let wizardFormState = $state(defaultFormState);
 	let animateFromRight = $state(true);
 	let mergedOptions: StepperOptions = $state({});
 	let mergedClassnames = $state(defaultClassnames);

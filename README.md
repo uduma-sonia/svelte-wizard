@@ -1,34 +1,33 @@
-# Svelte-wizard
+# Svelte Wizard
 
 <div align="center">
-  <h3 align="center">A flexible and highly customizable stepper component for Svelte, perfect for building multi-step forms with progress indicators.</h3>
-  <p align="center"> Tailor each step's style, navigation, and form state management to fit your app’s flow—without sacrificing flexibility or design.</p>
+  <h3>A flexible, customizable stepper component for Svelte — perfect for building multi-step forms with progress indicators.</h3>
+  <p>Style each step, control navigation, and manage form state your way.</p>
 
-  <p align="center">
-  <a href="https://npm.im/svelte-wizard"><img src="https://img.shields.io/npm/v/svelte-wizard.svg?color=brightgreen&style=flat-square" alt="Package version."></a>
-  <a href="http://makeapullrequest.com"><img src="https://img.shields.io/badge/PR(s)-welcome-brightgreen.svg?style=flat-square" alt="Make a pull request."></a>
+  <p>
+    <a href="https://npm.im/svelte-wizard"><img src="https://img.shields.io/npm/v/svelte-wizard.svg?color=brightgreen&style=flat-square" alt="npm version"></a>
+    <a href="http://makeapullrequest.com"><img src="https://img.shields.io/badge/PR(s)-welcome-brightgreen.svg?style=flat-square" alt="Pull requests welcome"></a>
   </p>
 </div>
 
-<br/>
-<br/>
+> ⚠️ Minimum supported Svelte version: **v5**
 
-![GIF of Svelte Stepper in action](https://res.cloudinary.com/dbqgv8zl7/image/upload/v1731450316/record_jrxr2b.gif)
+---
 
-### Interactive [Demo](https://svelte-wizard.netlify.app/)
+![Svelte Wizard in action](https://res.cloudinary.com/dbqgv8zl7/image/upload/v1731450316/record_jrxr2b.gif)
 
-### [Playground](https://svelte.dev/playground/740a81ce5023497eba5c4ebd7f8ec6ad?version=5.1.16)
+### 📺 [Live Demo](https://svelte-wizard.netlify.app) | 🧪 [Playground](https://svelte.dev/playground/740a81ce5023497eba5c4ebd7f8ec6ad?version=5.1.16)
 
-<br/>
+---
 
-# ⚡️ Features
+## ⚡ Features
 
-- Custom Styles
-- Step Navigation
-- State Management
-- Progress Bar
-- Event Dispatching
-- Dynamic Content
+- Custom styling for steps, titles, and progress
+- Step navigation and state tracking
+- Built-in progress bar
+- Animated transitions
+- Event dispatching
+- Centralized form state
 
 # Installation
 
@@ -38,27 +37,20 @@ $ npm i svelte-wizard
 
 <br/>
 
-# Basic Usage
+# 🧩 Basic Usage
 
 ```
 <script>
-	import { WizardComponent } from 'svelte-wizard';
-	import StepOne from './StepOne.svelte';
+  import { WizardComponent } from 'svelte-wizard';
+  import StepOne from './StepOne.svelte';
+  import StepTwo from './StepTwo.svelte';
+  import StepThree from './StepThree.svelte';
 
-	let stepsList = [
-		{
-			step: StepOne,
-			title: 'Step one'
-		},
-		{
-			step: StepTwo,
-			title: 'Step two'
-		},
-		{
-			step: StepThree,
-			title: 'Step three'
-		}
-	];
+  let stepsList = [
+    { step: StepOne, title: 'Step One' },
+    { step: StepTwo, title: 'Step Two' },
+    { step: StepThree, title: 'Step Three' }
+  ];
 </script>
 
 <WizardComponent {stepsList} />
@@ -66,89 +58,95 @@ $ npm i svelte-wizard
 
 <br/>
 
-## With Options
+# ⚙️ With Options
 
 ```
 <script>
-	import {WizardComponent} from 'svelte-wizard'
+  import { WizardComponent } from 'svelte-wizard';
 
-	let stepsList = [...];
+  let stepsList = [...];
 
-	let options = {
-		showTitles: true,
-		showCheckIcon: false,
-	};
+  let options = $state({
+    showTitles: true,
+    showCheckIcon: false
+  });
 </script>
 
-<WizardComponent stepsList={stepsList} options={options}  />
+<WizardComponent {stepsList} {options} />
+
 ```
 
 <br/>
 
-## With ClassNames
+# 🎨 With Custom Class Names
 
 ```
 <script>
-	import {WizardComponent} from 'svelte-wizard'
+  import { WizardComponent } from 'svelte-wizard';
 
-	let stepsList = [...];
+  let stepsList = [...];
 
-	let customClassnames = {
-		activeTitleClass: 'activeTitleClass'
-	};
-
+  let customClassnames = $state({
+    activeTitleClass: 'activeTitleClass'
+  });
 </script>
 
-   <WizardComponent stepsList={stepsList} customClassnames={customClassnames}  />
+<WizardComponent {stepsList} {customClassnames} />
+
 ```
 
 <br/><br/>
 
-# Props
+# 🧪 Props Reference
 
-Svelte Wizard features a primary component that offers several props for customization, allowing for extensive flexibility and tailored configurations to suit various use cases.
+### Bindable
 
-<br/>
-
-### StepsList
-
-| Props | Description                                    | Type              |
-| ----- | ---------------------------------------------- | ----------------- |
-| step  | Svelte component to be rendered for each steps | `SvelteComponent` |
-| title | Step title                                     | `string`          |
-| icon  | Icon to be rendered.                           | `SvelteComponent` |
+| Props           | Type     | Description                        |
+| --------------- | -------- | ---------------------------------- |
+| currentIndex    | `number` | Index of the current step          |
+| wizardFormState | `object` | Shared form state across all steps |
 
 <br/>
 
-### Options
+### `StepsList`
 
-| Props               | Description                                                                                            | Type             | Default |
-| ------------------- | ------------------------------------------------------------------------------------------------------ | ---------------- | ------- |
-| showTitles          | Display title for each step                                                                            | `boolean`        | true    |
-| showOneTitle        | Display only the active step title, `showTitles` and `showProgressBar` has to be true for this to work | `boolean`        | false   |
-| showCheckIcon       | Replaces step numbers with a checkmark icon for completed steps when set to true.                      | `boolean`        | false   |
-| showStepCount       | Show step numbers to indicate the current position.                                                    | `boolean`        | true    |
-| clickableNavigation | Allow users to click on step indicators to navigate directly to specific steps                         | `boolean`        | false   |
-| shouldAnimate       | Enables animated transitions between steps for a smoother visual experience                            | `boolean`        | true    |
-| showProgressBar     | Display a progress bar with indicators for each step                                                   | `boolean`        | true    |
-| defaultStep         | Specify the default step to start on                                                                   | `number (index)` | 0       |
+| Prop  | Type              | Description                  |
+| ----- | ----------------- | ---------------------------- |
+| step  | `SvelteComponent` | The step component to render |
+| title | `string`          | Title of the step            |
+| icon  | `SvelteComponent` | Optional icon for the step   |
+
+<br/>
+
+### `Options`
+
+| Prop                | Type    | Default | Description                                                                   |
+| ------------------- | ------- | ------- | ----------------------------------------------------------------------------- |
+| showTitles          | boolean | `true`  | Show titles for each step                                                     |
+| showOneTitle        | boolean | `false` | Show only the active step title (requires `showTitles` and `showProgressBar`) |
+| showCheckIcon       | boolean | `false` | Show check icon on completed steps                                            |
+| showStepCount       | boolean | `true`  | Show step numbers                                                             |
+| clickableNavigation | boolean | `false` | Allow users to click step indicators to navigate                              |
+| shouldAnimate       | boolean | `true`  | Animate transitions between steps                                             |
+| showProgressBar     | boolean | `true`  | Display progress bar                                                          |
+| defaultStep         | number  | `0`     | Index of the initial step                                                     |
 
 <br/>
 
 ### customClassnames
 
-| Props                   | Description                                                          | Type      |
-| ----------------------- | -------------------------------------------------------------------- | --------- |
-| activeTitleClass        | Set a custom CSS class to the title of the active/completed steps    | `boolean` |
-| inactiveTitleClass      | Set a custom CSS class to the title of inactive steps                | `boolean` |
-| activeBarItemClass      | Set a custom CSS class to the active/completed step item (dot, line) | `boolean` |
-| inactiveBarItemClass    | Set a custom CSS class for the inactive step item (dot, line)        | `boolean` |
-| activeStepNumberClass   | Set a custom CSS class to the number of the active/current step      | `boolean` |
-| inactiveStepNumberClass | Set a custom CSS class to the number of the inactive step            | `boolean` |
+| Prop                    | Type   | Description                                    |
+| ----------------------- | ------ | ---------------------------------------------- |
+| activeTitleClass        | string | CSS class for active/completed step titles     |
+| inactiveTitleClass      | string | CSS class for inactive step titles             |
+| activeBarItemClass      | string | CSS class for active progress items (dot/line) |
+| inactiveBarItemClass    | string | CSS class for inactive progress items          |
+| activeStepNumberClass   | string | CSS class for active/current step number       |
+| inactiveStepNumberClass | string | CSS class for inactive step numbers            |
 
 <br/><br/>
 
-# Events
+# 📣 Events
 
 Svelte wizard provides custom events to the parent and child components giving control over navigation and form state management.
 
@@ -159,10 +157,7 @@ Svelte wizard provides custom events to the parent and child components giving c
 ```
 <!-- FormContainer.svelte -->
 
-<WizardComponent
-	on:stepChange={(e) => console.log(e)} // Returns the current step index
-	on:stepsInitialized={(e) => console.log(e)} //Returns an object
-/>
+<WizardComponent onStepChange={(e) => console.log(e)} />
 ```
 
 <br/>
@@ -173,99 +168,64 @@ Svelte wizard provides custom events to the parent and child components giving c
 <!-- StepOne.svelte -->
 
 <script>
-	import { createEventDispatcher } from 'svelte';
-
-	const dispatch = createEventDispatcher();
-
-	const handleNext = () => {
-		dispatch('handleNext');
-	};
-	const handleBack = () => {
-		dispatch('handleBack');
-	};
-	const handleSkipTo = () => {
-		dispatch('handleSkipTo', 1);
-	};
-	const handleSkipToEnd = () => {
-		dispatch('handleSkipToEnd');
-	};
-	const handleSkipToStart = () => {
-		dispatch('handleSkipToStart');
-	};
-	const handleReset = () => {
-		dispatch('handleReset');
-	};
+	let { handleBack, handleSkipTo, handleNext, handleSkipToEnd,handleReset } = $props();
 </script>
 
-<div>
-	<p>STEP ONE</p>
-
-	<button on:click={handleNext}> Next</button>
-	<button on:click={handleSkipToEnd}> Skip</button>
-</div>
-
+<button on:click={handleNext}> Next</button>
+<button on:click={handleSkipToEnd}> Skip</button>
 
 ```
 
-| Props                | Description                                                                                           | Type              |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
-| handleStateUpdate    | Allow dynamic updates to the step state by modifying specific fields or entire parts of the form data | `EventDispatcher` |
-| on:handleNext        | Navigate to the next step                                                                             | `EventDispatcher` |
-| on:handleBack        | Navigate to the previous step                                                                         | `EventDispatcher` |
-| on:handleSkipTo      | Jump directly to a specified step based on the index passed in the event                              | `EventDispatcher` |
-| on:handleSkipToEnd   | Jump to the last step                                                                                 | `EventDispatcher` |
-| on:handleSkipToStart | Jump to the first step                                                                                | `EventDispatcher` |
-| on:handleReset       | Reset the entire form state and navigates back to the starting step                                   | `EventDispatcher` |
+| Event/Prop            | Triggered by | Description                                     |
+| --------------------- | ------------ | ----------------------------------------------- |
+| `onStepChange`        | Parent       | Fires when current step changes                 |
+| `handleNext`          | Child        | Goes to the next step                           |
+| `handleBack`          | Child        | Goes to the previous step                       |
+| `handleSkipTo(index)` | Child        | Skips to a specific step                        |
+| `handleSkipToEnd`     | Child        | Skips to the final step                         |
+| `handleSkipToStart`   | Child        | Skips to the first step                         |
+| `handleReset`         | Child        | Resets form state and returns to the first step |
+| `handleStateUpdate`   | Child        | Updates shared `wizardFormState`                |
 
 <br/><br/>
 
-# State Management
+# 🧠 State Management
 
-Svelte Wizard offers streamlined state management through `wizardFormState`, which is readily accessible to all child components. State updates are handled efficiently using the `handleStateUpdate` function, enabling seamless data flow and synchronization across steps
+Svelte Wizard provides a centralized wizardFormState shared across all steps. You can update it using handleStateUpdate
 
-## handleStateUpdate
+<br/>
 
-The `handleStateUpdate` function accepts two arguments, with behavior determined by the type of the first argument.
-This setup allows for fine-grained control over `wizardFormState`, whether updating individual fields or replacing the entire state object.
-
-- `String` When the first argument is a string, it represents a key in `wizardFormState`. The second argument then becomes the value assigned to this key.
-
-- `Object` When the first argument is an object, the function merges it into `wizardFormState` by default. The second argument is optional and also an object.
-
-### Object props
-
-| Props      | Description                                                                                    | Type      |
-| ---------- | ---------------------------------------------------------------------------------------------- | --------- |
-| replaceAll | If true, replaces the entire `wizardFormState` with the incoming object, instead of merging it | `boolean` |
-
-### Example
+### Accessing `wizardFormState`
 
 ```
-<!-- StepOne.svelte -->
-
 <script>
-	export let handleStateUpdate;
-	export let wizardFormState;
-
-	let firstName = '';
-	let lastName = wizardFormState?.lastName; //Persists during navigation
-
-	const handleSubmit = () => {
-		handleStateUpdate('firstName', firstName); // String
-		handleStateUpdate({ lastName }); // Object
-		handleStateUpdate({ firstName, lastName }, { replaceAll: true }); // Object with options
-		console.log(wizardFormState); // Contains the updated state
-	};
+	let { wizardFormState } = $props();
+	let firstName = $state(wizardFormState?.firstName);
 </script>
 
-<div>
-	<input bind:value={firstName} />
-	<input bind:value={lastName} />
-	<buttonon:click={handleSubmit}>Submit</button>
-</div>
+```
 
+### Using `handleStateUpdate`
 
 ```
+<script>
+  let { handleStateUpdate, wizardFormState } = $props();
+
+  const submit = () => {
+    handleStateUpdate('firstName', 'Jane'); // Set a single key
+    handleStateUpdate({ lastName: 'Doe' }); // Merge object
+    handleStateUpdate({ firstName: 'Jane', lastName: 'Doe' }, { replaceAll: true }); // Replace state
+  };
+</script>
+```
+
+### `handleStateUpdate` Argument Types
+
+| Argument        | Type                            | Description                           |
+| --------------- | ------------------------------- | ------------------------------------- |
+| key + value     | string, any                     | Updates a specific field in the state |
+| object          | object                          | Merges into `wizardFormState`         |
+| object + config | object, { replaceAll: boolean } | Optionally replaces the entire state  |
 
 ## defaultFormState
 
@@ -277,34 +237,22 @@ Svelte wizard also accepts the `defaultFormState` props used to define default d
 
 <br/><br/>
 
-# Using Custom Classes
+# 🎨 Using Custom CSS Classes
 
-Here’s how to apply custom CSS classes within a Svelte component, as opposed to using a global stylesheet.
+To scope styles locally, use :global:
 
 ```
-:global(.activeTitleClass) {
-	<!-- CSS Properties -->
-}
-:global(.inactiveTitleClass) {
-	<!-- CSS Properties -->
-}
-:global(.activeBarItemClass) {
-	<!-- CSS Properties -->
-}
-:global(.inactiveBarItemClass) {
-	<!-- CSS Properties -->
-}
-:global(.activeStepNumberClass) {
-	<!-- CSS Properties -->
-}
-:global(.inactiveStepNumberClass) {
-	<!-- CSS Properties -->
-}
+:global(.activeTitleClass) { /* styles */ }
+:global(.inactiveTitleClass) { /* styles */ }
+:global(.activeBarItemClass) { /* styles */ }
+:global(.inactiveBarItemClass) { /* styles */ }
+:global(.activeStepNumberClass) { /* styles */ }
+:global(.inactiveStepNumberClass) { /* styles */ }
 ```
 
-## Contribution
+## 🤝 Contributing
 
-Svelte-wizard is an open-source project and contributions are welcome.
+Pull requests are welcome! If you'd like to add features or fix bugs, feel free to fork and submit a PR.
 
 <br />
 
