@@ -1,54 +1,8 @@
 <script lang="ts">
-	import { onMount, type Component } from 'svelte';
+	import { onMount } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
-
-	type Step = {
-		wizardFormState: Record<string, any>;
-		updateWizardState: (data: Record<string, any>) => void;
-		nextStep: () => void;
-		previousStep: () => void;
-		skipTo: ({ step }: { step: number }) => void;
-		skipToEnd: () => void;
-		skipToStart: () => void;
-		reset: () => void;
-	};
-	type StepsListType = {
-		Step: Component<Step>;
-		icon?: any;
-		title?: string;
-	};
-	type CustomClassnames = {
-		activeTitleClass?: string;
-		inactiveTitleClass?: string;
-		activeBarItemClass?: string;
-		inactiveBgClass?: string;
-		activeStepNumberClass?: string;
-		inactiveStepNumberClass?: string;
-	};
-	type OptionsType = {
-		showTitles?: boolean;
-		showStepCount?: boolean;
-		showCheckIcon?: boolean;
-		shouldAnimate?: boolean;
-		showProgressBar?: boolean;
-		clickableNavigation?: boolean;
-		showOneTitle?: boolean;
-		activeStep?: number;
-	};
-	type StepsInitialized = {
-		currentStep: number;
-		currentIndex: number;
-	};
-
-	type WizardComponentProps = {
-		stepsList: StepsListType[];
-		defaultFormState?: Record<string, unknown>;
-		customClassnames?: CustomClassnames;
-		options?: OptionsType;
-		onStepsInitialized?: ({ currentStep, currentIndex }: StepsInitialized) => void;
-		onStepChange?: ({ activeIndex }: { activeIndex: number }) => void;
-		wizardFormState?: any;
-	};
+	import { setContext } from 'svelte';
+	import type { WizardComponentProps, OptionsType, StepWizardContext } from './types.js';
 
 	let defaultOptions = {
 		showTitles: true,
@@ -60,7 +14,6 @@
 		activeStep: 1,
 		showOneTitle: false
 	};
-
 	let defaultClassnames = {
 		activeTitleClass: 'active_title_color',
 		inactiveTitleClass: 'inactive_title_color',
@@ -77,7 +30,8 @@
 		onStepsInitialized,
 		onStepChange,
 		wizardFormState = $bindable(defaultFormState),
-		options = $bindable(defaultOptions)
+		options = $bindable(defaultOptions),
+		children
 	}: WizardComponentProps = $props();
 
 	let animateFromRight = $state(true);
@@ -93,10 +47,21 @@
 			delay: options?.shouldAnimate ? 100 : 0
 		}
 	});
+	let registeredSteps = $state(new Map<string | number, boolean>());
+
+	const registerStep = (id: string | number) => {
+		registeredSteps.set(id, true);
+		return () => {
+			registeredSteps.delete(id);
+		};
+	};
+	const totalSteps = $derived(
+		Number(stepsList?.length && !children ? stepsList?.length : registeredSteps.size)
+	);
 
 	const nextStep = () => {
 		animateFromRight = false;
-		if (Number(mergedOptions?.activeStep || 1) < stepsList?.length) {
+		if (Number(mergedOptions?.activeStep || 1) < totalSteps) {
 			const nextStep = Number(options?.activeStep || 1) + 1;
 			options = { ...mergedOptions, activeStep: nextStep };
 			onStepChange?.({ activeIndex: nextStep });
@@ -104,24 +69,11 @@
 	};
 	const previousStep = () => {
 		animateFromRight = true;
-		if (Number(mergedOptions?.activeStep || 1) > 0) {
+		if (Number(mergedOptions?.activeStep || 1) > 1) {
 			const nextStep = Number(options?.activeStep || 1) - 1;
 			options = { ...mergedOptions, activeStep: nextStep };
 			onStepChange?.({ activeIndex: nextStep });
 		}
-	};
-	const skipTo = (event: { step: number }) => {
-		options = { ...mergedOptions, activeStep: event.step };
-	};
-	const skipToEnd = () => {
-		skipTo({ step: stepsList.length });
-	};
-	const skipToStart = () => {
-		skipTo({ step: 1 });
-	};
-	const reset = () => {
-		skipToStart();
-		wizardFormState = {};
 	};
 	const updateWizardState = (
 		field: string | Record<string, unknown>,
@@ -137,17 +89,53 @@
 			}
 		}
 	};
+	const skipTo = (event: { step: number }) => {
+		options = { ...mergedOptions, activeStep: event.step };
+	};
+	const skipToEnd = () => {
+		skipTo({ step: totalSteps });
+	};
+	const skipToStart = () => {
+		skipTo({ step: 1 });
+	};
+	const reset = () => {
+		skipTo({ step: 1 });
+		wizardFormState = {};
+	};
 
 	onMount(() => {
 		const step = Number(options?.activeStep || 0) + 1;
 		const payload = { currentIndex: Number(options?.activeStep || 1), currentStep: step };
 		onStepsInitialized?.(payload);
 	});
+
+	setContext<StepWizardContext>('StepWizard', {
+		get options() {
+			return mergedOptions;
+		},
+		get wizardFormState() {
+			return wizardFormState;
+		},
+		get animation() {
+			return animation;
+		},
+		get totalSteps() {
+			return totalSteps;
+		},
+		registerStep,
+		nextStep,
+		previousStep,
+		updateWizardState,
+		skipTo,
+		skipToStart,
+		skipToEnd,
+		reset
+	});
 </script>
 
 <div>
-	<div class="overflow_hidden">
-		{#if stepsList.length}
+	{#if stepsList?.length && !children}
+		<div class="overflow_hidden">
 			{#each stepsList as item, index (item.title)}
 				{#if Number(mergedOptions?.activeStep) - 1 === index}
 					<div in:fly={animation.flyInConfig} out:fade={animation.fadeOutConfig}>
@@ -164,6 +152,12 @@
 					</div>
 				{/if}
 			{/each}
+		</div>
+	{/if}
+
+	{#if !stepsList?.length}
+		{#if children}
+			{@render children()}
 		{/if}
-	</div>
+	{/if}
 </div>
