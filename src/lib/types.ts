@@ -2,7 +2,7 @@ import type { Component, Snippet } from 'svelte';
 
 interface StepWizardContext extends StepComponentProps {
 	registerStep: (id: string | number) => () => void;
-	readonly options: OptionsType;
+	readonly options: WizardOptions;
 	readonly animation: { flyInConfig: any; fadeOutConfig: any };
 	readonly totalSteps: number;
 }
@@ -16,10 +16,11 @@ type StepComponentProps = {
 	skipToStart: () => void;
 	reset: () => void;
 };
-type StepsListType = {
+type StepsList = {
 	Step: Component<any>;
-	icon?: any;
+	icon?: Component;
 	title?: string;
+	iconProps?: Record<string, any>;
 };
 type CustomClassnames = {
 	activeTitleClass?: string;
@@ -29,14 +30,15 @@ type CustomClassnames = {
 	activeStepNumberClass?: string;
 	inactiveStepNumberClass?: string;
 };
-type OptionsType = {
+type WizardOptions = {
 	showTitles?: boolean;
 	showStepCount?: boolean;
 	showCheckIcon?: boolean;
 	shouldAnimate?: boolean;
 	showProgressBar?: boolean;
 	clickableNavigation?: boolean;
-	showOneTitle?: boolean;
+	showSingleTitle?: boolean;
+	showConnectorLine?: boolean;
 	activeStep?: number;
 };
 type StepsInitialized = {
@@ -44,14 +46,14 @@ type StepsInitialized = {
 	currentIndex: number;
 };
 type WizardComponentProps = {
-	stepsList?: StepsListType[];
+	stepsList?: StepsList[];
 	defaultFormState?: Record<string, unknown>;
 	customClassnames?: CustomClassnames;
-	options?: OptionsType;
+	options?: WizardOptions;
 	onStepsInitialized?: ({ currentStep, currentIndex }: StepsInitialized) => void;
 	onStepChange?: ({ activeIndex }: { activeIndex: number }) => void;
 	wizardFormState?: any;
 	children?: Snippet;
 };
 
-export type { StepWizardContext, StepComponentProps, OptionsType, WizardComponentProps };
+export type { StepWizardContext, StepComponentProps, WizardOptions, WizardComponentProps };
