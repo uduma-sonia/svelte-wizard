@@ -37,7 +37,6 @@
 		children
 	}: WizardComponentProps = $props();
 
-	let animateFromRight = $state(true);
 	let mergedClassnames = $derived({ ...defaultClassnames, ...customClassnames });
 	let mergedOptions: WizardOptions = $derived({ ...defaultOptions, ...options });
 	let animation = $derived({
@@ -46,7 +45,7 @@
 			duration: options?.shouldAnimate ? 0 : 0
 		},
 		flyInConfig: {
-			x: options?.shouldAnimate ? (animateFromRight ? -70 : 70) : '',
+			x: options?.shouldAnimate ? 70 : '',
 			duration: options?.shouldAnimate ? 600 : 0,
 			delay: options?.shouldAnimate ? 100 : 0
 		}
@@ -63,7 +62,6 @@
 	let totalSteps = $derived(Number(stepLength && !children ? stepLength : registeredSteps.size));
 
 	const nextStep = () => {
-		animateFromRight = false;
 		if (Number(mergedOptions?.activeStep || 1) < totalSteps) {
 			const nextStep = Number(options?.activeStep || 1) + 1;
 			skipTo({ step: nextStep });
@@ -71,7 +69,6 @@
 		}
 	};
 	const previousStep = () => {
-		animateFromRight = true;
 		if (Number(mergedOptions?.activeStep || 1) > 1) {
 			const nextStep = Number(options?.activeStep || 1) - 1;
 			skipTo({ step: nextStep });
@@ -140,8 +137,8 @@
 	});
 
 	setContext<StepWizardContext>('StepWizard', {
-		get options() {
-			return mergedOptions;
+		get activeStep() {
+			return mergedOptions.activeStep || 1;
 		},
 		get wizardFormState() {
 			return wizardFormState;

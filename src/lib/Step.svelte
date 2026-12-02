@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
 	import { onMount } from 'svelte';
-	import { getWizard } from './wizard-context.js';
+	import { getWizard } from './index.js';
 
 	let { step, children } = $props();
 	const wizardContext = getWizard();
@@ -11,7 +11,7 @@
 	});
 </script>
 
-{#if step === wizardContext.options.activeStep}
+{#if step === wizardContext.activeStep}
 	<div
 		in:fly={wizardContext.animation.flyInConfig}
 		out:fade={wizardContext.animation.fadeOutConfig}

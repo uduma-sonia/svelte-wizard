@@ -2,7 +2,7 @@ import type { Component, Snippet } from 'svelte';
 
 interface StepWizardContext extends StepComponentProps {
 	registerStep: (id: string | number) => () => void;
-	readonly options: WizardOptions;
+	readonly activeStep: number;
 	readonly animation: { flyInConfig: any; fadeOutConfig: any };
 	readonly totalSteps: number;
 }
