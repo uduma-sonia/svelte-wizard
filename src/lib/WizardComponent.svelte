@@ -1,208 +1,213 @@
 <script lang="ts">
-	import Check from './Check.svelte';
+	import { onMount } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
+	import { setContext } from 'svelte';
+	import type {
+		WizardComponentProps,
+		WizardOptions,
+		StepWizardContext,
+		InternalStepWizardContext
+	} from './types.js';
+	import Check from './Check.svelte';
 
-	type Step = {
-		step: any;
-		icon?: any;
-		title?: string;
-	};
-
-	type CustomClassnames = {
-		activeTitleClass?: string;
-		inactiveTitleClass?: string;
-		activeBarItemClass?: string;
-		inactiveBgClass?: string;
-		activeStepNumberClass?: string;
-		inactiveStepNumberClass?: string;
-	};
-
-	type StepperOptions = {
-		showTitles?: boolean;
-		showStepCount?: boolean;
-		showCheckIcon?: boolean;
-		shouldAnimate?: boolean;
-		showProgressBar?: boolean;
-		clickableNavigation?: boolean;
-		showOneTitle?: boolean;
-		defaultStep?: number;
-	};
-
-	type StepperProps = {
-		stepsList: Step[];
-		defaultFormState?: Record<string, unknown>;
-		customClassnames?: CustomClassnames;
-		options?: StepperOptions;
-		onStepsInitialized?: (currentIndex: number) => void;
-		onStepChange?: ({ activeIndex }: { activeIndex: number }) => void;
-		currentIndex?: number;
-		wizardFormState?: any;
-	};
-
-	let {
-		options,
-		stepsList,
-		defaultFormState = {},
-		customClassnames,
-		onStepsInitialized,
-		onStepChange,
-		currentIndex = $bindable(0),
-		wizardFormState = $bindable(defaultFormState)
-	}: StepperProps = $props();
-
-	let defaultOptions = {
-		showTitles: true,
-		showCheckIcon: false,
+	let defaultOptions: WizardOptions = {
+		showSingleTitle: false,
 		showStepCount: true,
+		showTitles: true,
+		showCheckIcon: true,
 		clickableNavigation: false,
 		shouldAnimate: true,
 		showProgressBar: true,
-		defaultStep: 0,
-		showOneTitle: false
+		activeStep: 1,
+		showConnectorLine: true
 	};
+
 	let defaultClassnames = {
-		activeTitleClass: 'active_title_color',
-		inactiveTitleClass: 'inactive_title_color',
-		activeBarItemClass: 'active_bg_color',
-		inactiveBarItemClass: 'inactive_bg_color',
-		activeStepNumberClass: 'active_step_number_color',
-		inactiveStepNumberClass: 'inactive_step_number_color'
+		activeTitleClass: 'active_title_class',
+		inactiveTitleClass: 'inactive_title_class',
+		activeBarItemClass: 'active_bg_class',
+		inactiveBarItemClass: 'inactive_bg_class',
+		activeStepNumberClass: 'active_step_number_class',
+		inactiveStepNumberClass: 'inactive_step_number_class'
 	};
 
-	let animateFromRight = $state(true);
-	let mergedOptions: StepperOptions = $state({});
-	let mergedClassnames = $state(defaultClassnames);
+	let {
+		children,
+		stepsList,
+		customClassnames,
+		onStepsInitialized,
+		onStepChange,
+		wizardFormState = $bindable({}),
+		options = $bindable({})
+	}: WizardComponentProps = $props();
 
-	let currentStep: number = $state(0);
-	let stepLength = $state(stepsList.length);
-
-	let fadeOutConfig = $derived({
-		delay: mergedOptions?.shouldAnimate ? 0 : 0,
-		duration: mergedOptions?.shouldAnimate ? 0 : 0
+	let mergedClassnames = $derived({ ...defaultClassnames, ...customClassnames });
+	let mergedOptions: WizardOptions = $derived({ ...defaultOptions, ...options });
+	let registeredSteps = $state(new Map<string | number, boolean>());
+	let stepLength = $derived(Number(stepsList?.length));
+	let totalSteps = $derived(Number(stepLength && !children ? stepLength : registeredSteps.size));
+	let animation = $derived({
+		fadeOutConfig: {
+			delay: options?.shouldAnimate ? 0 : 0,
+			duration: options?.shouldAnimate ? 0 : 0
+		},
+		flyInConfig: {
+			x: options?.shouldAnimate ? 70 : '',
+			duration: options?.shouldAnimate ? 600 : 0,
+			delay: options?.shouldAnimate ? 100 : 0
+		}
 	});
-	let flyInConfig = $derived({
-		x: mergedOptions?.shouldAnimate ? (animateFromRight ? -70 : 70) : '',
-		duration: mergedOptions?.shouldAnimate ? 600 : 0,
-		delay: mergedOptions?.shouldAnimate ? 100 : 0
-	});
 
-	const handleNext = () => {
-		animateFromRight = false;
-		if (currentStep < stepsList.length - 1) {
-			currentStep += 1;
-			onStepChange?.({ activeIndex: currentStep });
+	const registerStep = (id: string | number) => {
+		registeredSteps.set(id, true);
+		return () => {
+			registeredSteps.delete(id);
+		};
+	};
+	const nextStep = () => {
+		if (Number(mergedOptions?.activeStep || 1) < totalSteps) {
+			const nextStep = Number(options?.activeStep || 1) + 1;
+			skipTo({ step: nextStep });
+			onStepChange?.({ activeIndex: nextStep });
 		}
 	};
-
-	const handleBack = () => {
-		animateFromRight = true;
-		if (currentStep > 0) {
-			currentStep -= 1;
-			onStepChange?.({ activeIndex: currentStep });
+	const previousStep = () => {
+		if (Number(mergedOptions?.activeStep || 1) > 1) {
+			const nextStep = Number(options?.activeStep || 1) - 1;
+			skipTo({ step: nextStep });
+			onStepChange?.({ activeIndex: nextStep });
 		}
 	};
-	const handleSkipTo = (event: number) => {
-		if (event) {
-			currentStep = event;
-		} else {
-			currentStep = event;
-		}
-	};
-	const handleSkipToEnd = () => {
-		handleSkipTo(stepsList.length - 1);
-	};
-	const handleSkipToStart = () => {
-		handleSkipTo(0);
-	};
-	const handleReset = () => {
-		handleSkipToStart();
-		wizardFormState = {};
-	};
-
-	const handleStateUpdate = (
+	const updateWizardState = (
 		field: string | Record<string, unknown>,
-		value?: string | Record<string, unknown>
+		value?: string | { replaceAll: boolean }
 	) => {
 		if (typeof field === 'string') {
 			wizardFormState = { ...wizardFormState, [field]: value };
-		} else if (typeof field === 'object') {
-			if (value?.replaceAll) {
+		} else if (typeof field === 'object' && field !== null) {
+			if (
+				typeof value === 'object' &&
+				value !== null &&
+				'replaceAll' in value &&
+				value.replaceAll
+			) {
 				wizardFormState = field;
 			} else {
 				wizardFormState = { ...wizardFormState, ...field };
 			}
 		}
 	};
-	const handleNavigation = (index: number) => {
-		if (mergedOptions?.clickableNavigation) handleSkipTo(index);
+
+	const getClassNames = (index: number) => {
+		const {
+			activeTitleClass,
+			inactiveTitleClass,
+			activeBarItemClass,
+			inactiveBarItemClass,
+			activeStepNumberClass,
+			inactiveStepNumberClass
+		} = mergedClassnames;
+		const _activeStep = Number(mergedOptions?.activeStep) - 1;
+
+		const title_class = index <= _activeStep ? activeTitleClass : inactiveTitleClass;
+		const button_class = index <= _activeStep ? activeBarItemClass : inactiveBarItemClass;
+		const separator_line_class = index < _activeStep ? activeBarItemClass : inactiveBarItemClass;
+		const step_number_class =
+			index <= _activeStep ? activeStepNumberClass : inactiveStepNumberClass;
+
+		return {
+			title_class,
+			button_class,
+			separator_line_class,
+			step_number_class
+		};
+	};
+	const skipTo = (event: { step: number }) => {
+		options = { ...mergedOptions, activeStep: event.step };
+	};
+	const skipToEnd = () => {
+		skipTo({ step: totalSteps });
+	};
+	const skipToStart = () => {
+		skipTo({ step: 1 });
+	};
+	const reset = () => {
+		skipTo({ step: 1 });
+		wizardFormState = {};
+	};
+	const clearState = () => {
+		wizardFormState = {};
+	};
+	const handleNavigation = (val: number) => {
+		if (mergedOptions?.clickableNavigation) skipTo({ step: val });
 	};
 
-	$effect(() => {
-		if (options) {
-			mergedOptions = { ...defaultOptions, ...options };
-		}
-		if (customClassnames) {
-			mergedClassnames = { ...defaultClassnames, ...customClassnames };
-		}
+	onMount(() => {
+		const step = Number(options?.activeStep || 0) + 1;
+		const payload = { currentIndex: Number(options?.activeStep || 1), currentStep: step };
+		onStepsInitialized?.(payload);
 	});
 
-	$effect(() => {
-		let _step = mergedOptions?.defaultStep || currentStep;
-		onStepsInitialized?.(_step);
+	setContext<InternalStepWizardContext>('internalStepWizard', {
+		get activeStep() {
+			return mergedOptions.activeStep || 1;
+		},
+		get animation() {
+			return animation;
+		},
+		get totalSteps() {
+			return totalSteps;
+		},
+		registerStep
 	});
-	$effect(() => {
-		currentIndex = currentStep;
-	});
-	$effect(() => {
-		currentStep = mergedOptions?.defaultStep || 0;
+
+	setContext<StepWizardContext>('StepWizard', {
+		get wizardFormState() {
+			return wizardFormState;
+		},
+		nextStep,
+		previousStep,
+		updateWizardState,
+		skipTo,
+		skipToStart,
+		skipToEnd,
+		reset,
+		clearState
 	});
 </script>
 
 <div>
 	{#if mergedOptions?.showProgressBar}
-		{#if mergedOptions?.showOneTitle && mergedOptions?.showTitles}
+		{#if mergedOptions?.showSingleTitle && mergedOptions?.showTitles}
 			{#each stepsList as { title }, index}
-				{#if currentStep === index}
+				{#if Number(mergedOptions?.activeStep) - 1 === index}
 					<p class="progress_single_title {mergedClassnames?.activeTitleClass}">
 						{title}
 					</p>
 				{/if}
 			{/each}
-		{:else}
+		{:else if !mergedOptions?.showSingleTitle && mergedOptions?.showTitles}
 			<div class="progress_bar_wrapper">
-				{#each stepsList as item, index}
-					{@const step_title_class =
-						index <= currentStep
-							? mergedClassnames?.activeTitleClass
-							: mergedClassnames?.inactiveTitleClass}
-
-					{@const progress_bar_item_wrapper_class =
-						index <= currentStep
-							? mergedClassnames?.activeBarItemClass
-							: mergedClassnames?.inactiveBarItemClass}
-					{@const progress_separator_line_class =
-						index < currentStep
-							? mergedClassnames?.activeBarItemClass
-							: mergedClassnames?.inactiveBarItemClass}
-					{@const stepNumberClass =
-						index <= currentStep
-							? mergedClassnames?.activeStepNumberClass
-							: mergedClassnames?.inactiveStepNumberClass}
+				{#each stepsList as item, index (item.title)}
+					{@const step_title_class = getClassNames(index).title_class}
+					{@const progress_bar_item_wrapper_class = getClassNames(index).button_class}
+					{@const separator_line_class = getClassNames(index).separator_line_class}
+					{@const step_number_class = getClassNames(index).step_number_class}
 					{@const _cursor = mergedOptions?.clickableNavigation ? 'pointer' : 'inherit'}
 
 					<button
 						class="progress_bar_item_wrapper {progress_bar_item_wrapper_class}"
 						style="cursor: {_cursor}"
-						onclick={() => handleNavigation(index)}
+						onclick={() => handleNavigation(index + 1)}
 					>
-						{#if item.icon}
-							<item.icon />
+						{#if item.Icon}
+							<item.Icon {...item.iconProps} />
 						{:else if mergedOptions?.showStepCount}
 							<div style="display: flex;	align-items: center; justify-content: center;">
-								{#if currentStep > index && mergedOptions?.showCheckIcon}
+								{#if Number(mergedOptions?.activeStep) > index + 1 && mergedOptions?.showCheckIcon}
 									<Check />
 								{:else}
-									<span class={stepNumberClass}>{index + 1}</span>
+									<span class={step_number_class}>{index + 1}</span>
 								{/if}
 							</div>
 						{/if}
@@ -217,34 +222,42 @@
 						{/if}
 					</button>
 
-					{#if index < stepLength - 1}
-						<div class="progress_separator_line {progress_separator_line_class}"></div>
+					{#if mergedOptions?.showConnectorLine}
+						{#if index < Number(stepLength) - 1}
+							<div class="progress_separator_line {separator_line_class}"></div>
+						{/if}
 					{/if}
 				{/each}
 			</div>
 		{/if}
 	{/if}
 
-	<div class="overflow_hidden">
-		{#if stepLength}
-			{#each stepsList as item, index (index)}
-				{#if currentStep === index}
-					<div in:fly={flyInConfig} out:fade={fadeOutConfig}>
-						<item.step
+	{#if stepLength && !children}
+		<div class="overflow_hidden">
+			{#each stepsList as item, index (item.title)}
+				{#if Number(mergedOptions?.activeStep) - 1 === index}
+					<div in:fly={animation.flyInConfig} out:fade={animation.fadeOutConfig}>
+						<item.Step
 							{wizardFormState}
-							{handleStateUpdate}
-							{handleNext}
-							{handleBack}
-							{handleSkipTo}
-							{handleSkipToEnd}
-							{handleSkipToStart}
-							{handleReset}
+							{updateWizardState}
+							{nextStep}
+							{previousStep}
+							{skipTo}
+							{skipToEnd}
+							{skipToStart}
+							{reset}
 						/>
 					</div>
 				{/if}
 			{/each}
+		</div>
+	{/if}
+
+	{#if !stepLength}
+		{#if children}
+			{@render children()}
 		{/if}
-	</div>
+	{/if}
 </div>
 
 <style>
@@ -300,22 +313,22 @@
 	.right_0 {
 		right: 0px;
 	}
-	.active_bg_color {
+	.active_bg_class {
 		background-color: #00a15d;
 	}
-	.inactive_bg_color {
+	.inactive_bg_class {
 		background-color: #d7d0d0;
 	}
-	.active_title_color {
+	.active_title_class {
 		color: #000000;
 	}
-	.inactive_title_color {
+	.inactive_title_class {
 		color: #888888;
 	}
-	.active_step_number_color {
+	.active_step_number_class {
 		color: #ffffff;
 	}
-	.inactive_step_number_color {
+	.inactive_step_number_class {
 		color: #000000;
 	}
 	.overflow_hidden {
