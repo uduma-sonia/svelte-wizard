@@ -14,7 +14,7 @@
 		showSingleTitle: false,
 		showStepCount: true,
 		showTitles: true,
-		showCheckIcon: false,
+		showCheckIcon: true,
 		clickableNavigation: false,
 		shouldAnimate: true,
 		showProgressBar: true,
