@@ -110,11 +110,12 @@ $ npm i svelte-wizard
 
 ### `stepsList`
 
-| Prop  | Type              | Description                  |
-| ----- | ----------------- | ---------------------------- |
-| step  | `SvelteComponent` | The step component to render |
-| title | `string`          | Title of the step            |
-| icon  | `SvelteComponent` | Optional icon for the step   |
+| Prop      | Type              | Description                             |
+| --------- | ----------------- | --------------------------------------- |
+| step      | `SvelteComponent` | The step component to render            |
+| title     | `string`          | Title of the step                       |
+| icon      | `SvelteComponent` | Optional icon for the step progress bar |
+| iconProps | `SvelteComponent` | Optional icon for the step progress bar |
 
 <br/>
 

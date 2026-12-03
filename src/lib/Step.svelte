@@ -1,21 +1,20 @@
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
 	import { onMount } from 'svelte';
-	import { getWizard } from './index.js';
+	import { getInternalWizard } from './wizard-context.js';
 
 	let { step, children } = $props();
-	const wizardContext = getWizard();
+
+	const wizard = getInternalWizard();
+	const { animation } = wizard;
 
 	onMount(() => {
-		return wizardContext.registerStep(step);
+		return wizard.registerStep(step);
 	});
 </script>
 
-{#if step === wizardContext.activeStep}
-	<div
-		in:fly={wizardContext.animation.flyInConfig}
-		out:fade={wizardContext.animation.fadeOutConfig}
-	>
+{#if step === wizard.activeStep}
+	<div in:fly={animation.flyInConfig} out:fade={animation.fadeOutConfig}>
 		<div class="text-white text-3xl">
 			{@render children?.()}
 		</div>

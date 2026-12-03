@@ -1,12 +1,6 @@
 import type { Component, Snippet } from 'svelte';
 
-interface StepWizardContext extends StepComponentProps {
-	registerStep: (id: string | number) => () => void;
-	readonly activeStep: number;
-	readonly animation: { flyInConfig: any; fadeOutConfig: any };
-	readonly totalSteps: number;
-}
-type StepComponentProps = {
+interface StepWizardContext {
 	wizardFormState: Record<string, any>;
 	updateWizardState: (data: Record<string, any>) => void;
 	nextStep: () => void;
@@ -15,11 +9,20 @@ type StepComponentProps = {
 	skipToEnd: () => void;
 	skipToStart: () => void;
 	reset: () => void;
-};
-type StepsList = {
+	clearState: () => void;
+}
+
+interface InternalStepWizardContext {
+	registerStep: (id: string | number) => () => void;
+	readonly activeStep: number;
+	readonly animation: { flyInConfig: any; fadeOutConfig: any };
+	readonly totalSteps: number;
+}
+
+type StepsListType = {
 	Step: Component<any>;
-	icon?: Component;
 	title?: string;
+	Icon?: Component<any>;
 	iconProps?: Record<string, any>;
 };
 type CustomClassnames = {
@@ -31,14 +34,14 @@ type CustomClassnames = {
 	inactiveStepNumberClass?: string;
 };
 type WizardOptions = {
-	showTitles?: boolean;
-	showStepCount?: boolean;
-	showCheckIcon?: boolean;
-	shouldAnimate?: boolean;
-	showProgressBar?: boolean;
-	clickableNavigation?: boolean;
 	showSingleTitle?: boolean;
+	showStepCount?: boolean;
+	showTitles?: boolean;
+	showCheckIcon?: boolean;
+	clickableNavigation?: boolean;
+	shouldAnimate?: boolean;
 	showConnectorLine?: boolean;
+	showProgressBar?: boolean;
 	activeStep?: number;
 };
 type StepsInitialized = {
@@ -46,14 +49,18 @@ type StepsInitialized = {
 	currentIndex: number;
 };
 type WizardComponentProps = {
-	stepsList?: StepsList[];
-	defaultFormState?: Record<string, unknown>;
+	stepsList?: StepsListType[];
 	customClassnames?: CustomClassnames;
 	options?: WizardOptions;
-	onStepsInitialized?: ({ currentStep, currentIndex }: StepsInitialized) => void;
+	onStepsInitialized?: (arg: StepsInitialized) => void;
 	onStepChange?: ({ activeIndex }: { activeIndex: number }) => void;
-	wizardFormState?: any;
+	wizardFormState?: Record<string, any>;
 	children?: Snippet;
 };
-
-export type { StepWizardContext, StepComponentProps, WizardOptions, WizardComponentProps };
+export type {
+	StepWizardContext,
+	WizardOptions,
+	WizardComponentProps,
+	StepsListType,
+	InternalStepWizardContext
+};
