@@ -204,7 +204,7 @@
 							<item.Icon {...item.iconProps} />
 						{:else if mergedOptions?.showStepCount}
 							<div style="display: flex;	align-items: center; justify-content: center;">
-								{#if Number(mergedOptions?.activeStep) > index && mergedOptions?.showCheckIcon}
+								{#if Number(mergedOptions?.activeStep) > index + 1 && mergedOptions?.showCheckIcon}
 									<Check />
 								{:else}
 									<span class={step_number_class}>{index + 1}</span>
